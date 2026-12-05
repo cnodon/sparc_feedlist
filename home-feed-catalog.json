@@ -1,0 +1,164 @@
+[
+  {
+    "id": "bbc-world",
+    "name": "BBC World",
+    "topic": "国际",
+    "site": "https://www.bbc.com",
+    "rss": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "region": "海外",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "bbc-tech",
+    "name": "BBC Technology",
+    "topic": "科技",
+    "site": "https://www.bbc.com",
+    "rss": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "region": "海外",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "techcrunch",
+    "name": "TechCrunch",
+    "topic": "科技创业",
+    "site": "https://techcrunch.com",
+    "rss": "https://techcrunch.com/feed/",
+    "region": "海外",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "qbitai",
+    "name": "量子位",
+    "topic": "AI · 前沿科技",
+    "site": "https://www.qbitai.com",
+    "rss": "https://www.qbitai.com/feed",
+    "region": "国内",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "ifanr",
+    "name": "爱范儿",
+    "topic": "产品 · 消费科技",
+    "site": "https://www.ifanr.com",
+    "rss": "https://www.ifanr.com/feed",
+    "region": "国内",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "geekpark",
+    "name": "极客公园",
+    "topic": "科技 · 创新产品",
+    "site": "https://www.geekpark.net",
+    "rss": "https://www.geekpark.net/rss",
+    "region": "国内",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "appso",
+    "name": "APPSO",
+    "topic": "AI工具 · 应用",
+    "site": "https://www.ifanr.com/app",
+    "rss": "https://www.ifanr.com/feed?author_name=appso",
+    "region": "国内",
+    "kind": "rss",
+    "default": true
+  },
+  {
+    "id": "sspai",
+    "name": "少数派",
+    "topic": "数字生活 · 软件",
+    "site": "https://sspai.com",
+    "rss": "https://sspai.com/feed",
+    "region": "国内",
+    "kind": "rss"
+  },
+  {
+    "id": "ars",
+    "name": "Ars Technica",
+    "topic": "硬件 · 科学 · 安全",
+    "site": "https://arstechnica.com",
+    "rss": "https://feeds.arstechnica.com/arstechnica/index",
+    "region": "海外",
+    "kind": "rss"
+  },
+  {
+    "id": "wired",
+    "name": "WIRED",
+    "topic": "科技 · 社会",
+    "site": "https://www.wired.com",
+    "rss": "https://www.wired.com/feed/rss",
+    "region": "海外",
+    "kind": "rss"
+  },
+  {
+    "id": "verge-rss",
+    "name": "The Verge",
+    "topic": "消费科技 · 数字文化",
+    "site": "https://www.theverge.com",
+    "rss": "https://www.theverge.com/rss/index.xml",
+    "region": "海外",
+    "kind": "rss"
+  },
+  {
+    "id": "ifanr-web",
+    "name": "爱范儿",
+    "topic": "消费科技 · 产品",
+    "site": "https://www.ifanr.com/",
+    "articlePath": "^/\\d+/?$",
+    "region": "国内",
+    "kind": "website"
+  },
+  {
+    "id": "ieee-web",
+    "name": "IEEE Spectrum",
+    "topic": "工程 · 科研",
+    "site": "https://spectrum.ieee.org/",
+    "articlePath": "^/[a-z0-9]+(?:-[a-z0-9]+){2,}/?$",
+    "region": "海外",
+    "kind": "website"
+  },
+  {
+    "id": "wechat-qbitai",
+    "name": "量子位",
+    "topic": "AI · 前沿科技",
+    "site": "https://mp.weixin.qq.com",
+    "region": "国内",
+    "kind": "wechat",
+    "wechatBiz": "MzIzNjc1NzUzMw==",
+    "wechatRss": "https://api.github.com/repos/osnsyc/Wechat-Scholar/contents/channels/gh_114e76fd6e5d.xml",
+    "wechatRssMirror": "https://cdn.jsdelivr.net/gh/osnsyc/Wechat-Scholar@main/channels/gh_114e76fd6e5d.xml"
+  },
+  {
+    "id": "wechat-jiqizhixin",
+    "name": "机器之心",
+    "topic": "AI · 技术解读",
+    "site": "https://mp.weixin.qq.com",
+    "region": "国内",
+    "kind": "wechat",
+    "wechatBiz": "MzA3MzI4MjgzMw==",
+    "wechatRss": "https://api.github.com/repos/osnsyc/Wechat-Scholar/contents/channels/gh_dbc0a5474692.xml",
+    "wechatRssMirror": "https://cdn.jsdelivr.net/gh/osnsyc/Wechat-Scholar@main/channels/gh_dbc0a5474692.xml"
+  },
+  {
+    "id": "wechat-sspai",
+    "name": "少数派",
+    "topic": "数字生活 · 软件",
+    "site": "https://mp.weixin.qq.com",
+    "region": "国内",
+    "kind": "wechat"
+  },
+  {
+    "id": "wechat-ieee",
+    "name": "IEEE电气电子工程师学会",
+    "topic": "工程 · 科研",
+    "site": "https://mp.weixin.qq.com",
+    "region": "海外机构",
+    "kind": "wechat"
+  }
+]

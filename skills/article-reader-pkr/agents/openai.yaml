@@ -1,0 +1,4 @@
+interface:
+  display_name: "Article Reader PKR"
+  short_description: "Read web articles and save text and images"
+  default_prompt: "使用 $article-reader-pkr 读取网页正文，并按需保存正文和正文图片。"
