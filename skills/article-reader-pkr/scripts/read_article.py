@@ -123,35 +123,21 @@ def listings(url, limit, local_data=None):
             title = item.find("title")
             target = item.find("link", rel="alternate") or item.find("link", rel=False)
             if title and target:
-                rows.append((title.get_text(" ", strip=True), target.get("href") or target.get_text(strip=True), ""))
+                rows.append((title.get_text(" ", strip=True), target.get("href") or target.get_text(strip=True)))
     else:
         soup = parse(data)
-        rows = []
-        if host == "news.ycombinator.com":
-            for row in soup.select("tr.athing[id]"):
-                a = row.select_one(".titleline > a")
-                if a:
-                    rows.append((a.get_text(" ", strip=True), a["href"], urljoin(final_url, f"item?id={row['id']}")))
-        else:
-            selector = ("shreddit-post a[slot=title], a.title" if host in {"reddit.com", "old.reddit.com"}
-                        else "main h2 a[href], main h3 a[href], article h2 a[href], article h3 a[href], "
-                             "main a[href]:has(h2, h3), article a[href]:has(h2, h3)")
-            for a in soup.select(selector):
-                target = a.get("href", "")
-                if a.find_parent(class_="thing"):
-                    comments = a.find_parent(class_="thing").select_one("a.comments[href]")
-                    target = comments["href"] if comments else target
-                rows.append((a.get_text(" ", strip=True), target, ""))
+        selector = (
+            "main h2 a[href], main h3 a[href], article h2 a[href], article h3 a[href], "
+            "main a[href]:has(h2, h3), article a[href]:has(h2, h3)"
+        )
+        rows = [(a.get_text(" ", strip=True), a["href"]) for a in soup.select(selector)]
     lines = []
     seen = set()
-    for title, target, discussion in rows:
+    for title, target in rows:
         absolute = web_url(target, final_url)
         if title and absolute and absolute not in seen:
             seen.add(absolute)
-            result = link(title, absolute)
-            if discussion and discussion != absolute:
-                result += " · " + link("讨论", discussion)
-            lines.append(f"- {result}")
+            lines.append(f"- {link(title, absolute)}")
             if len(lines) == limit:
                 break
     if not lines:
@@ -159,80 +145,12 @@ def listings(url, limit, local_data=None):
     return "\n".join(lines) + "\n"
 
 
-def hn_body(soup, include_comments):
-    title = soup.select_one(".fatitem .titleline > a")
-    if not title:
-        raise ReadError("未找到 Hacker News 帖子")
-    result = fragment()
-    post = soup.select_one(".fatitem .toptext")
-    if post:
-        result.body.append(post.extract())
-    if title.get("href") and not title["href"].startswith("item?"):
-        label = soup.new_tag("a", href=title["href"])
-        label.string = "外链原文"
-        result.body.append(label)
-    if include_comments:
-        comments = soup.new_tag("section", attrs={"data-reader-comments": ""})
-        for comment in soup.select("tr.comtr"):
-            body = comment.select_one(".commtext")
-            if body:
-                author = comment.select_one(".hnuser")
-                heading = soup.new_tag("h3")
-                heading.string = author.get_text(strip=True) if author else "评论"
-                comments.extend([heading, body.extract()])
-        append_comments(result, comments)
-    return title.get_text(" ", strip=True), result
-
-
-def reddit_body(soup, include_comments):
-    post = soup.select_one("shreddit-post, .thing.link")
-    if not post:
-        raise ReadError("未找到 Reddit 帖子正文区，尝试用浏览器打开公开页面")
-    title = post.get("post-title") or node_text(post.select_one("h1, a.title"))
-    if not title:
-        raise ReadError("未找到 Reddit 帖子标题")
-    result = fragment()
-    for node in post.select("[slot=text-body], [slot=post-media-container], .usertext-body > .md"):
-        if node.parent is not None and node.find_parent("body"):
-            result.body.append(node.extract())
-    target = post.get("content-href") or post.get("data-url")
-    if target and web_url(target):
-        if site(target) == "i.redd.it" and not result.body.find("img"):
-            result.body.append(soup.new_tag("img", src=target, alt=title))
-        elif site(target) not in {"reddit.com", "old.reddit.com", "i.redd.it", "v.redd.it", "preview.redd.it"}:
-            a = soup.new_tag("a", href=target)
-            a.string = "外链原文"
-            result.body.append(a)
-    if include_comments:
-        comments = soup.new_tag("section", attrs={"data-reader-comments": ""})
-        for comment in soup.select("shreddit-comment, .commentarea .thing.comment"):
-            body = comment.select_one(":scope > [slot=comment], :scope > .entry .usertext-body > .md")
-            if body:
-                heading = soup.new_tag("h3")
-                heading.string = comment.get("author") or node_text(comment.select_one("a.author")) or "评论"
-                comments.extend([heading, body.extract()])
-        append_comments(result, comments)
-    return title, result
-
-
-def append_comments(result, comments):
-    if comments.contents:
-        heading = result.new_tag("h2")
-        heading.string = "评论"
-        comments.insert(0, heading)
-        result.body.append(comments)
-
-
 def node_text(node):
     return node.get_text(" ", strip=True) if node else ""
 
 
-def article_body(soup, url, selector, include_comments):
+def article_body(soup, url, selector):
     host = site(url)
-    if not selector and host == "news.ycombinator.com" and urlsplit(url).path == "/item":
-        return hn_body(soup, include_comments)
-    if not selector and host in {"reddit.com", "old.reddit.com", "redd.it"}:
-        return reddit_body(soup, include_comments)
     if any(marker in node_text(soup.title).lower() for marker in ("just a moment", "access denied", "verify you are human", "attention required", "robot check", "request blocked")):
         raise ReadError("网站返回了访问验证或拦截页面")
     title = node_text(soup.select_one("#activity-name, article h1, main h1, h1"))
@@ -320,14 +238,12 @@ def normalize(page):
         target = urldefrag(target)[0]
         parts = urlsplit(target)
         key = parts.netloc + parts.path if parts.hostname == "platform.theverge.com" and parts.path.startswith("/wp-content/uploads/") else target
-        in_comments = image.find_parent(attrs={"data-reader-comments": True}) is not None
-        if (key, in_comments) in seen:
+        if key in seen:
             image.decompose()
             continue
-        seen.add((key, in_comments))
+        seen.add(key)
         image["src"] = target
-        if not in_comments:
-            images[target] = image
+        images[target] = image
     for heading in body.select("h1"):
         if node_text(heading) == page.title:
             heading.decompose()
@@ -381,7 +297,7 @@ def read_page(args, data):
     soup = parse(data, encoding)
     base = soup.select_one("base[href]")
     base = (web_url(base["href"], source) if base else "") or source
-    title, body = article_body(soup, source, args.selector, args.comments)
+    title, body = article_body(soup, source, args.selector)
     return Page(title or source, body, source, base)
 
 
@@ -432,7 +348,6 @@ def main():
     parser.add_argument("--html", type=Path, help="读取浏览器导出的 HTML")
     parser.add_argument("--selector", help="指定正文 CSS 选择器")
     parser.add_argument("--list", type=positive, metavar="N", help="列出前 N 个条目")
-    parser.add_argument("--comments", action="store_true", help="附上当前页面可读的 HN 或 Reddit 评论")
     parser.add_argument("--output", type=Path, help="保存到指定目录")
     parser.add_argument("--format", choices=("markdown", "html"), default="markdown", help="正文的输出格式")
     parser.add_argument("--images", action="store_true", help="将正文图片保存到 images/")
@@ -445,7 +360,7 @@ def main():
         parser.error("--images 需要 --output")
     if args.no_text and not args.images:
         parser.error("--no-text 需要 --images")
-    if args.list and (args.output or args.selector or args.comments or args.format != "markdown"):
+    if args.list and (args.output or args.selector or args.format != "markdown"):
         parser.error("--list 仅用于发现条目")
     try:
         data = None
